@@ -332,7 +332,7 @@
       '<circle cx="104" cy="146" r="4" fill="#AAB5A0"/>' +
       '<circle cx="146" cy="112" r="4" fill="#AAB5A0"/>' +
       '<circle cx="150" cy="62" r="7" fill="#33312F"/>' +
-      '<circle cx="150" cy="62" r="16" fill="none" stroke="#AAB5A0" stroke-width="1.4"/>' +
+      '<circle cx="150" cy="62" r="16" fill="none" stroke="#AAB5A0" stroke-width="1.2"/>' +
       '<circle cx="150" cy="62" r="24" fill="none" stroke="#33312F" stroke-width="1" opacity=".16" stroke-dasharray="2 6"/>')
   };
 
@@ -386,8 +386,10 @@
       var size = opts.size || 240;
       var c = size / 2;
       var mods = opts.modules || [];
-      var outer = c - (opts.pad || 14);
-      var gap = mods.length > 1 ? Math.min(11, (outer * 0.62) / (mods.length - 1)) : 0;
+      var outer = c - (opts.pad || (opts.showLabels ? 24 : 14));
+      /* the rings stop short of the core so the person's words get a real disc */
+      var innerTarget = opts.core ? size * 0.28 : outer * 0.34;
+      var gap = mods.length > 1 ? (outer - innerTarget) / (mods.length - 1) : 0;
       var parts = [];
 
       mods.forEach(function (m, i) {
@@ -403,25 +405,31 @@
         }
         if (opts.showLabels) {
           /* fan the stage numbers around the dial instead of stacking them on one spoke */
-          var angle = (-118 + i * 22) * Math.PI / 180;
-          var lx = c + (r - 9) * Math.cos(angle);
-          var ly = c + (r - 9) * Math.sin(angle);
+          var angle = (-112 + i * 21) * Math.PI / 180;
+          var lx = c + (r + 11) * Math.cos(angle);
+          var ly = c + (r + 11) * Math.sin(angle) + 3;
           parts.push('<text x="' + lx.toFixed(1) + '" y="' + ly.toFixed(1) + '" text-anchor="middle" class="grow-label" opacity="' +
             (m.complete ? '.95' : '.5') + '">' + (m.num || arNum(i + 1)) + '</text>');
         }
       });
 
-      if (!opts.core) {
+      if (opts.core) {
+        /* the disc sits just inside the innermost ring: room for the words, no collision */
+        var disc = Math.max(size * 0.25, innerTarget - 6);
+        parts.push('<circle cx="' + c + '" cy="' + c + '" r="' + disc.toFixed(1) + '" fill="#F8F5F0"/>');
+        parts.push('<circle cx="' + c + '" cy="' + c + '" r="' + disc.toFixed(1) + '" fill="none" stroke="#AAB5A0" stroke-width="1" opacity=".45"/>');
+      } else {
         parts.push('<circle cx="' + c + '" cy="' + c + '" r="' + (gap ? gap * 0.9 : 8) + '" fill="none" stroke="#AAB5A0" stroke-width="1.2" opacity=".7"/>');
         parts.push('<circle cx="' + c + '" cy="' + c + '" r="4" fill="#33312F"/>');
       }
 
+      var discPct = 50 - (Math.max(size * 0.25, innerTarget - 6) / size) * 100;
       var wrap = el('div', { class: 'nawa-map' + (opts.cls ? ' ' + opts.cls : ''), style: { width: size + 'px', height: size + 'px' } });
       wrap.innerHTML = '<svg viewBox="0 0 ' + size + ' ' + size + '" role="img" aria-label="' +
         (opts.ariaLabel || 'خريطة نواتك: تقدم المحطات السبع') + '">' + parts.join('') + '</svg>';
 
       if (opts.core) {
-        wrap.appendChild(el('div', { class: 'nawa-map__core' },
+        wrap.appendChild(el('div', { class: 'nawa-map__core', style: { inset: discPct.toFixed(1) + '%' } },
           el('p', { class: 'nawa-map__words' }, opts.core)));
       }
 
