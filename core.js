@@ -424,7 +424,7 @@
       }
 
       var discPct = 50 - (Math.max(size * 0.25, innerTarget - 6) / size) * 100;
-      var wrap = el('div', { class: 'nawa-map' + (opts.cls ? ' ' + opts.cls : ''), style: { width: size + 'px', height: size + 'px' } });
+      var wrap = el('div', { class: 'nawa-map' + (opts.cls ? ' ' + opts.cls : ''), style: { width: 'min(' + size + 'px, 100%)', aspectRatio: '1 / 1' } });
       wrap.innerHTML = '<svg viewBox="0 0 ' + size + ' ' + size + '" role="img" aria-label="' +
         (opts.ariaLabel || 'خريطة نواتك: تقدم المحطات السبع') + '">' + parts.join('') + '</svg>';
 
