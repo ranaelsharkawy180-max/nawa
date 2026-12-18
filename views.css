@@ -39,13 +39,13 @@
 }
 .hero__art {
   position: relative;
-  order: -1;
-  max-width: 15rem;
+  order: 0;
+  max-width: 11rem;
   margin-inline: auto;
   width: 100%;
 }
 @media (min-width: 600px) {
-  .hero__art { max-width: 20rem; }
+  .hero__art { max-width: 14rem; }
 }
 .hero__art svg { width: 100%; height: auto; display: block; }
 .hero__art::before {

@@ -59,7 +59,7 @@
         el('span', { class: 'pill pill--quiet' }, 'حوالي ' + K.arNum(Math.max(3, Math.round(mod.questions.length * 1.5))) + ' دقايق'),
         s.done > 0 ? el('span', { class: 'pill' }, 'جاوبت ' + K.arNum(s.done) + ' قبل كده') : null),
       el('div', { class: 'module-intro__actions' },
-        UI.btn(s.done > 0 ? 'كمّل من أول سؤال' : 'ابدأ الأسئلة', {
+        UI.btn(s.done > 0 ? 'كمل من أول سؤال' : 'ابدأ الأسئلة', {
           variant: 'primary', size: 'lg',
           onClick: function () { setCursor(mod.id, 0); UI.refresh(); }
         }),
@@ -91,12 +91,13 @@
         onClick: function () { setCursor(nextMod.id, -1); UI.navigate('#/module/' + nextMod.id); }
       }));
     } else {
-      actions.appendChild(UI.btn('شوف خريطتك الداخلية', { href: '#/report', variant: 'primary' }));
+      actions.appendChild(UI.btn('افتح خطتك', { href: '#/plan', variant: 'primary' }));
+      actions.appendChild(UI.btn('شوف خريطتك الداخلية', { href: '#/report', variant: 'quiet' }));
     }
     actions.appendChild(UI.btn('شوف لوحة رحلتي', { href: '#/journey', variant: 'quiet' }));
     actions.appendChild(UI.btn('ارجع للمحطات', { href: '#/discover', variant: 'ghost' }));
     wrap.appendChild(actions);
-    wrap.appendChild(el('p', { class: 'module-closing__note' }, 'إجاباتك اتحفظت على جهازك. تقدر ترجع تعدّل أي إجابة في أي وقت.'));
+    wrap.appendChild(el('p', { class: 'module-closing__note' }, 'إجاباتك اتحفظت على جهازك. تقدر ترجع تعدل أي إجابة في أي وقت.'));
     return wrap;
   }
 
@@ -125,7 +126,7 @@
     var disabled = !!(ans && ans.unsure);
     if (disabled) {
       body.appendChild(el('div', { class: 'unsure-note' },
-        el('p', {}, 'علّمت إنك مش متأكد من السؤال ده. مش لازم تجاوب دلوقتي، وتقدر ترجع له في أي وقت.'),
+        el('p', {}, 'قلت إنك مش متأكد في السؤال ده. تقدر ترجع له في أي وقت.'),
         UI.btn('أرجع وأجاوب', {
           variant: 'quiet', size: 'sm',
           'data-fk': 'unsure-off',
@@ -178,7 +179,7 @@
             UI.refresh();
           }
         }) : null,
-        UI.btn('حفظ والعودة لاحقًا', {
+        UI.btn('حفظ والعودة لاحقا', {
           variant: 'ghost', size: 'sm',
           onClick: function () {
             K.Store.save();
@@ -406,7 +407,7 @@
               onclick: function () { move(order, i, -1); }
             }, '▲'),
             el('button', {
-              class: 'icon-btn', type: 'button', 'aria-label': 'نزّل ' + label, disabled: i === order.length - 1,
+              class: 'icon-btn', type: 'button', 'aria-label': 'نزل ' + label, disabled: i === order.length - 1,
               'data-fk': 'rank-down-' + id,
               onclick: function () { move(order, i, 1); }
             }, '▼')));
@@ -431,7 +432,7 @@
   function notFound(msg) {
     return el('div', { class: 'view view--empty' },
       el('h1', { class: 'page-title' }, msg || 'الصفحة مش موجودة'),
-      el('p', { class: 'page-lead' }, 'يمكن اللينك قديم، أو الصفحة اتغيّرت.'),
+      el('p', { class: 'page-lead' }, 'يمكن اللينك قديم، أو الصفحة اتغيرت.'),
       UI.btn('ارجع للرئيسية', { href: '#/', variant: 'primary' }));
   }
 

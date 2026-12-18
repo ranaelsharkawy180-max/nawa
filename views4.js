@@ -40,11 +40,11 @@
     var r = D.rating('know-yourself', 'k3');
     var k4 = choiceText('know-yourself', 'k4');
     if (k2.length) paras.push('أقرب وصف للي إنت فيه دلوقتي، بالكلمات اللي اخترتها: ' + K.joinAr(k2.map(function (x) { return x.ar; })) + '.');
-    if (r !== null) paras.push('قيّمت فهمك لنفسك دلوقتي بـ ' + K.arNum(r) + ' من ٥. الرقم ده مش درجة، هو إحساسك في اللحظة دي.');
+    if (r !== null) paras.push('قيمت فهمك لنفسك ' + K.arNum(r) + ' من ٥. الرقم ده مش درجة، ده إحساسك دلوقتي.');
     if (k4) paras.push('لما بيكون عندك يوم فاضي من غير التزامات، أول حاجة بتعملها: «' + k4 + '».');
     if (quoteOf('know-yourself', 'k1')) quotes.push({ text: quoteOf('know-yourself', 'k1', 320), label: 'وصفك لنفسك' });
     if (quoteOf('know-yourself', 'k5')) quotes.push({ text: quoteOf('know-yourself', 'k5'), label: 'حاجة الناس بتلاحظها' });
-    if (r !== null && r <= 2) explore.push('قيّمت فهمك لنفسك بـ ' + K.arNum(r) + ' من ٥. ده مش مشكلة، ده بيقول إن المحطة دي محتاجة وقت أكتر، وأن الأسئلة المفتوحة فيها هي اللي تستحق ترجع لها.');
+    if (r !== null && r <= 2) explore.push('قيمت فهمك لنفسك ' + K.arNum(r) + ' من ٥. ده مش مشكلة، ده بيقول إن المحطة دي محتاجة وقت أكتر.');
     if (!K.textOf('know-yourself', 'k5')) explore.push('سؤال «الناس بتلاحظ إيه فيك» لسه من غير إجابة، وهو من أسهل الطرق تشوف حاجة مش شايفها.');
     return { paras: paras, quotes: quotes, explore: explore, prompt: 'جملة واحدة تصف بيها نفسك دلوقتي، من غير ما تفكر كتير.' };
   }
@@ -55,13 +55,13 @@
     var v3 = choiceText('values', 'v3');
     if (vr.length) {
       paras.push('ترتيب قيمك من الأهم: ' + vr.map(function (x, i) { return K.arNum(i + 1) + ') ' + x.ar; }).join('، ') + '.');
-      paras.push('القيم دي مش كلام بتقوله، هي اللي بتفسر ليه قرار معيّن بيريحك وقرار تاني بيزعّجك.');
+      paras.push('القيم دي مش كلام بتقوله. هي اللي بتفسر ليه قرار بيريحك وقرار تاني بيزعجك.');
     }
-    if (v3) paras.push('في موقف «فلوس أكتر مقابل وقت أقل لحاجة بتحبها»، اخترت: «' + v3 + '». الاختيار ده بيقول حاجة عن ترتيبك، حتى لو مش نهائي.');
-    if (quoteOf('values', 'v4')) quotes.push({ text: quoteOf('values', 'v4', 320), label: 'موقف حسّيت فيه إنك عملت حاجة صح' });
+    if (v3) paras.push('في موقف «فلوس أكتر مقابل وقت أقل»، اخترت: «' + v3 + '». ده بيقول حاجة عن ترتيبك، حتى لو مش نهائي.');
+    if (quoteOf('values', 'v4')) quotes.push({ text: quoteOf('values', 'v4', 320), label: 'موقف حسيت فيه إنك عملت حاجة صح' });
     var v1 = D.picked('values', 'v1', C.values);
     if (v1.length && !vr.length) explore.push('اختارت ' + K.arNum(v1.length) + ' قيم بس مرتبتهاش. الترتيب هو اللي بيبان بيه إيه الأهم لما القيم تتصادم.');
-    if (!v3) explore.push('سؤال الفلوس مقابل الوقت لسه من غير إجابة، وهو سؤال بيوضّح أولوية عملية.');
+    if (!v3) explore.push('سؤال الفلوس مقابل الوقت لسه من غير إجابة، وهو سؤال بيوضح أولوية عملية.');
     return { paras: paras, quotes: quotes, explore: explore, prompt: 'إيه القيمة اللي لو خالفتها هتحس إنك مش مرتاح، مهما كانت النتيجة؟' };
   }
 
@@ -70,12 +70,12 @@
     var st = D.picked('strengths', 's1', C.strengths);
     var r = D.rating('strengths', 's2');
     var s4 = choiceText('strengths', 's4');
-    if (st.length) paras.push('نقاط القوة اللي سمّيتها: ' + K.joinAr(st.map(function (x) { return x.ar; })) + '.');
+    if (st.length) paras.push('نقاط القوة اللي سميتها: ' + K.joinAr(st.map(function (x) { return x.ar; })) + '.');
     if (r !== null) paras.push('وثوقك في إن دي قوة حقيقية: ' + K.arNum(r) + ' من ٥.');
     if (s4) paras.push('في موقف المشروع اللي محتاج يتعمل في يومين، دورك الطبيعي: «' + s4 + '».');
     if (quoteOf('strengths', 's3')) quotes.push({ text: quoteOf('strengths', 's3', 320), label: 'حاجة الناس قالوها عنك' });
-    if (r !== null && r <= 3 && st.length) explore.push('وثوقك في نقاط قوتك كان ' + K.arNum(r) + ' من ٥. جرّب تختار أقوى نقطة واحدة وتكتب موقف حصل فيه فعلًا إنك استخدمتها.');
-    if (!st.length) explore.push('لسه مسمّيتش أي نقطة قوة. مش لازم تختار كتير، اختار واحدة عندك عليها دليل من حياتك.');
+    if (r !== null && r <= 3 && st.length) explore.push('وثوقك في نقاط قوتك كان ' + K.arNum(r) + ' من ٥. جرب تختار أقوى نقطة واحدة وتكتب موقف حصل فيه فعلا إنك استخدمتها.');
+    if (!st.length) explore.push('لسه مسميتش أي نقطة قوة. مش لازم تختار كتير، اختار واحدة عندك عليها دليل من حياتك.');
     return { paras: paras, quotes: quotes, explore: explore, prompt: 'إيه الدليل، من آخر سنة، إن نقطة القوة دي حقيقية؟' };
   }
 
@@ -101,15 +101,15 @@
     if (p1.length) paras.push('بتاخد قراراتك الكبيرة كده: ' + K.joinAr(p1.map(function (x) { return x.ar; })) + '.');
     if (tops.length) {
       var high = tops.filter(function (t) { return t.value >= 4; });
-      if (high.length) paras.push('الجُمل اللي قريبة منك: ' + high.map(function (t) { return '«' + t.ar + '» (' + K.arNum(t.value) + '/٥)'; }).join('، ') + '.');
+      if (high.length) paras.push('الجمل اللي قريبة منك: ' + high.map(function (t) { return '«' + t.ar + '» (' + K.arNum(t.value) + '/٥)'; }).join('، ') + '.');
       var low = tops.filter(function (t) { return t.value <= 2; });
-      if (low.length) paras.push('والجُمل اللي بعيدة عنك: ' + low.map(function (t) { return '«' + t.ar + '» (' + K.arNum(t.value) + '/٥)'; }).join('، ') + '.');
+      if (low.length) paras.push('والجمل اللي بعيدة عنك: ' + low.map(function (t) { return '«' + t.ar + '» (' + K.arNum(t.value) + '/٥)'; }).join('، ') + '.');
     }
     if (p3) paras.push('لما خطة بتفشل، أول حاجة بتعملها: «' + p3 + '».');
     if (quoteOf('patterns', 'p4')) quotes.push({ text: quoteOf('patterns', 'p4', 320), label: 'حاجة بتعملها بنفس الطريقة كل مرة' });
     if (tops.length) {
       var cmp = tops.filter(function (t) { return t.ar.indexOf('بقارن') === 0 && t.value >= 4; });
-      if (cmp.length) explore.push('قلت إنك بتقارن نفسك باللي حواليك. جرّب تلاحظ المقارنة دي بتحصل امتى، وبتخليك تعمل إيه بعدها.');
+      if (cmp.length) explore.push('قلت إنك بتقارن نفسك باللي حواليك. جرب تلاحظ المقارنة دي بتحصل امتى، وبتخليك تعمل إيه بعدها.');
     }
     return { paras: paras, quotes: quotes, explore: explore, prompt: 'إيه النمط اللي لو اتغير، هيفرق معاك أكتر من غيره؟' };
   }
@@ -121,7 +121,7 @@
     if (quoteOf('directions', 'd3')) quotes.push({ text: quoteOf('directions', 'd3', 320), label: 'لو معاك ٦ شهور تجرب أي حاجة' });
     if (quoteOf('directions', 'd4')) quotes.push({ text: quoteOf('directions', 'd4', 320), label: 'الحاجة اللي تخلي السنة تستاهل' });
     if (dirs.length) explore.push('خد أول اتجاه في ترتيبك، واكتب خطوة واحدة صغيرة تقدر تجربه بيها الشهر ده من غير ما تلتزم بيه سنين.');
-    if (!dirs.length) explore.push('لسه مرتّبتش اتجاهاتك. الترتيب مش قرار نهائي، هو بس بيوضّح إيه اللي في دماغك فعلًا.');
+    if (!dirs.length) explore.push('لسه مرتبتش اتجاهاتك. الترتيب مش قرار نهائي، هو بس بيوضح إيه اللي في دماغك فعلا.');
     return { paras: paras, quotes: quotes, explore: explore, prompt: 'إيه التجربة الصغيرة اللي هتقولك إن الاتجاه ده يستاهل أو لأ؟' };
   }
 
@@ -135,7 +135,7 @@
     if (goal) paras.push('هدفك للـ٣٠ يوم: ' + goal);
     if (skillsSel.length) paras.push('المهارات اللي هتشتغل عليها: ' + K.joinAr(skillsSel.map(function (x) { return x.ar; })) + '.');
     if (obs.length) paras.push('العقبات اللي متوقعها: ' + K.joinAr(obs.map(function (x) { return x.ar; })) + '.');
-    if (step) quotes.push({ text: step, label: 'أصغر خطوة ناوية تبدأ بيها' });
+    if (step) quotes.push({ text: step, label: 'أصغر خطوة ناوي تبدأ بيها' });
     if (ready !== null) paras.push('جاهزيتك للبداية: ' + K.arNum(ready) + ' من ٥.');
     var plan = K.Store.get().plan;
     if (plan && plan.weeks) {
@@ -176,13 +176,13 @@
           el('p', { class: 'report-cover__meta' },
             'صفحة من ' + arDate(new Date(state.createdAt)) + ' · اكتمال البيانات ' + K.arNum(stats.pct) + '٪'),
           el('p', { class: 'report-cover__note' },
-            'الخريطة دي مبنية على إجاباتك إنت، وكل قسم فيها بيرجّع لك كلامك. مفيش هنا تقييم نفسي ولا تصنيف، ومفيش حكم عليك.'),
+            'الخريطة دي مبنية على إجاباتك، وكل قسم فيها بيرجع لك كلامك. مفيش تقييم نفسي ولا تصنيف.'),
           el('div', { class: 'report-cover__actions no-print' },
             UI.btn('تصدير PDF', { variant: 'primary', onClick: function () { window.print(); } }),
             UI.btn('افتح خطة الـ٣٠ يوم', { href: '#/plan', variant: 'quiet' }),
-            UI.btn('رجّعني للمحطات', { href: '#/discover', variant: 'ghost' })),
+            UI.btn('رجعني للمحطات', { href: '#/discover', variant: 'ghost' })),
           el('p', { class: 'report-cover__print-hint no-print' },
-            'زرار التصدير بيفتح نافذة الطباعة: اختار «حفظ كـ PDF» أو «Save as PDF» من قائمة الطابعة، وهتطلع نسخة بنفس التصميم.')),
+            'زرار التصدير بيفتح نافذة الطباعة: اختار «حفظ كـ PDF».')),
         el('div', { class: 'report-cover__map' },
           UI.growth({
             modules: coverMods,
@@ -267,7 +267,7 @@
       el('div', { class: 'panel panel--soon' },
         el('div', { class: 'panel__body' },
           el('div', { class: 'panel__title-row' }, el('h2', { class: 'panel__title' }, C.brand.partnerName), UI.soon()),
-          el('p', {}, 'مساعد يساعدك تفكر أعمق في اللي كتبته. لسه مش مبني، وصفحته بتقول ده بصراحة.'),
+          el('p', {}, 'مساعد يساعدك تفكر أعمق في اللي كتبته. لسه مش مبني.'),
           UI.btn('شوف صفحته', { href: '#/reflection', variant: 'quiet' })))));
 
     view.appendChild(el('p', { class: 'report-foot' }, C.brand.statement + ' — ' + C.brand.full));

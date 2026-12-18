@@ -84,7 +84,7 @@
             el('li', {}, el('a', { href: '#/report' }, 'خريطتي الداخلية')),
             el('li', {}, el('a', { href: '#/plan' }, 'خطة الـ٣٠ يوم')),
             el('li', {}, el('a', { href: '#/reflection' }, 'المساعد')))),
-        el('p', { class: 'footer__note' }, 'نسخة شغالة على جهازك: الإجابات بتتحفظ في المتصفح، ومفيش حساب أو مزامنة بين الأجهزة لسه.')))
+        el('p', { class: 'footer__note' }, 'الموقع بيشتغل على جهازك: الإجابات بتتحفظ في المتصفح، ومفيش حساب ولا سيرفر.')))
     );
   }
 
@@ -159,7 +159,7 @@
     buildFooter();
     if (!K.Store.storageWorks()) {
       var warn = el('div', { class: 'storage-warning', role: 'status' },
-        'المتصفح ده مش بيسمح بالحفظ المحلي، فإجاباتك مش هتتحفظ بعد ما تقفل الصفحة. جرّب متصفح تاني أو اطلع من وضع التصفح الخاص.');
+        'المتصفح ده مش بيسمح بالحفظ المحلي، فإجاباتك مش هتتحفظ بعد ما تقفل الصفحة. جرب متصفح تاني أو اطلع من التصفح الخاص.');
       document.body.insertBefore(warn, document.body.firstChild);
     }
     if (!window.location.hash) window.location.replace('#/');

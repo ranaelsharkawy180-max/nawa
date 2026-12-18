@@ -59,7 +59,7 @@
     if (vr.length) out.push({ text: 'أهم قيمة في ترتيبك: ' + vr[0].ar + (vr[1] ? '، وبعدها ' + vr[1].ar : '') + '.', source: 'قيمك' });
 
     var st = picked('strengths', 's1', C.strengths);
-    if (st.length) out.push({ text: 'نقاط القوة اللي سمّيتها: ' + K.joinAr(st.map(function (x) { return x.ar; })) + '.', source: 'نقاط قوتك' });
+    if (st.length) out.push({ text: 'نقاط القوة اللي سميتها: ' + K.joinAr(st.map(function (x) { return x.ar; })) + '.', source: 'نقاط قوتك' });
 
     var ints = picked('interests', 'i1', C.interests);
     if (ints.length) out.push({ text: 'المجالات اللي بتشدك: ' + K.joinAr(ints.map(function (x) { return x.ar; })) + '.', source: 'اهتماماتك' });
@@ -74,10 +74,10 @@
     if (goal) out.push({ text: 'الهدف اللي حددته للـ٣٠ يوم: ' + shorten(goal, 120), source: 'ارسم طريقك' });
 
     var ready = rating('path', 'g5');
-    if (ready !== null && ready <= 2) out.push({ text: 'قيّمت جاهزيتك ' + K.arNum(ready) + ' من ٥. ده مش حكم عليك، ده بيقول إن الخطة محتاجة خطوة أصغر تبدأ بيها.', source: 'ارسم طريقك' });
+    if (ready !== null && ready <= 2) out.push({ text: 'قيمت جاهزيتك ' + K.arNum(ready) + ' من ٥. ده مش حكم عليك، ده بيقول إن الخطة محتاجة خطوة أصغر تبدأ بيها.', source: 'ارسم طريقك' });
 
     var uns = unsureQuestions();
-    if (uns.length) out.push({ text: 'علّمت ' + K.arNum(uns.length) + ' سؤال «مش متأكد». دي أول حاجات تستحق ترجع لها.', source: 'كل المحطات' });
+    if (uns.length) out.push({ text: 'قلت «مش متأكد» في ' + K.arNum(uns.length) + ' أسئلة. دي أول حاجات تستحق ترجع لها.', source: 'كل المحطات' });
 
     return out;
   }
@@ -126,13 +126,13 @@
         el('p', { class: 'panel__ring-caption' }, K.arNum(stats.pct) + '٪ مكتمل')),
       el('div', { class: 'panel__body' },
         el('h2', { class: 'panel__title' }, 'قد إيه الصورة مكتملة؟'),
-        el('p', {}, 'كل حلقة من الحلقات السبعة هي محطة. الحلقة بتقفل لما تجاوب أسئلتها. النسبة دي بتقيس حاجة واحدة: قد إيه جاوبت على أسئلة الرحلة، مش شخصيتك ولا مستواك.'),
+        el('p', {}, 'كل حلقة محطة، وبتقفل لما تجاوب أسئلتها. النسبة دي بتقيس قد إيه جاوبت، مش شخصيتك.'),
         el('div', { class: 'stat-row' },
           el('div', { class: 'stat' }, el('strong', { text: K.arNum(stats.done) + '/' + K.arNum(stats.total) }), el('span', {}, 'أسئلة اتجاوبت')),
           el('div', { class: 'stat' }, el('strong', { text: K.arNum(stats.completedModules) }), el('span', {}, 'محطات مكتملة')),
           el('div', { class: 'stat' }, el('strong', { text: K.arNum(stats.remainingModules) }), el('span', {}, 'محطات فاضلة'))),
         el('div', { class: 'panel__actions' },
-          UI.btn(stats.completedModules ? 'كمّل المحطات' : 'ابدأ أول محطة', { href: '#/discover', variant: 'primary' }),
+          UI.btn(stats.completedModules ? 'كمل المحطات' : 'ابدأ أول محطة', { href: '#/discover', variant: 'primary' }),
           UI.btn('خريطتي الداخلية', { href: '#/report', variant: 'quiet' }),
           UI.btn('خطة الـ٣٠ يوم', { href: '#/plan', variant: 'quiet' })))
     ));
@@ -149,7 +149,7 @@
             el('span', { class: 'row__sub' }, s.complete ? 'مكتمل' : (s.done ? K.arNum(s.done) + ' من ' + K.arNum(s.total) : 'لسه مبدأنهوش')))),
         el('div', { class: 'row__side' },
           el('div', { class: 'row__bar' }, UI.bar(s.pct, 'تقدم ' + m.ar)),
-          el('a', { class: 'link-quiet', href: '#/module/' + m.id }, s.complete ? 'راجع' : (s.done ? 'كمّل' : 'ابدأ')))));
+          el('a', { class: 'link-quiet', href: '#/module/' + m.id }, s.complete ? 'راجع' : (s.done ? 'كمل' : 'ابدأ')))));
     });
     view.appendChild(el('section', { class: 'section section--tight' },
       UI.sectionHead(null, 'المحطات', null), rows));
@@ -157,7 +157,7 @@
     /* insights */
     var ins = insights();
     view.appendChild(el('section', { class: 'section section--tight' },
-      UI.sectionHead(null, 'ملاحظات من إجاباتك', 'جُمل مأخوذة من اللي اخترته وكتبته، مش استنتاجات عن شخصيتك.'),
+      UI.sectionHead(null, 'ملاحظات من إجاباتك', 'جمل مأخوذة من اللي اخترته وكتبته، مش استنتاجات عن شخصيتك.'),
       ins.length
         ? el('ul', { class: 'insights' }, ins.map(function (i) {
             return el('li', { class: 'insight' },
@@ -185,7 +185,7 @@
       ));
     });
     view.appendChild(el('section', { class: 'section section--tight' },
-      UI.sectionHead(null, 'اللي اخترته، في مكان واحد', null), grid));
+      UI.sectionHead(null, 'إجاباتك باختصار', null), grid));
 
     /* plan summary */
     var goal = K.textOf('path', 'g1');
@@ -207,9 +207,9 @@
         el('ul', { class: 'honesty__list' }, C.honestyNotes.map(function (n) { return el('li', {}, n); }))),
       el('div', { class: 'data-tools' },
         el('p', { class: 'data-tools__title' }, 'بياناتك'),
-        el('p', { class: 'data-tools__body' }, 'تقدر تنزّل نسخة من كل إجاباتك، أو تمسح كل حاجة وتبدأ من الأول.'),
+        el('p', { class: 'data-tools__body' }, 'تقدر تنزل نسخة من كل إجاباتك، أو تمسح كل حاجة وتبدأ من الأول.'),
         el('div', { class: 'data-tools__actions' },
-          UI.btn('نزّل نسخة من إجاباتي', {
+          UI.btn('نزل نسخة من إجاباتي', {
             variant: 'quiet', size: 'sm',
             onClick: function () { download(); }
           }),

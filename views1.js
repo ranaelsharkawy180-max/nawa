@@ -12,12 +12,12 @@
     /* hero */
     view.appendChild(el('section', { class: 'hero' },
       el('div', { class: 'hero__text' },
-        el('p', { class: 'eyebrow' }, 'منصة عربية للاكتشاف الذاتي'),
-        el('h1', { class: 'hero__title' }, 'يمكن تكون عارف إنك عايز توصل لفين، لكن لسه مش عارف الطريق المناسب ليك.'),
-        el('p', { class: 'hero__lead' }, 'رحلة تساعدك تفهم نفسك، تكتشف نقاط قوتك واهتماماتك، وتبدأ ترسم اتجاهك بخطوات حقيقية.'),
+        el('p', { class: 'eyebrow' }, 'تقييم، مش بس تجميع إجابات'),
+        el('h1', { class: 'hero__title' }, 'نواة بتقيم اللي إنت فيه، وتطلع لك خطة ٣٠ يوم.'),
+        el('p', { class: 'hero__lead' }, 'تجاوب أسئلة قصيرة، ونواة ترتب إجاباتك في خريطة تقول لك إنت فين، وتطلع منها خطة عملية: هدف واحد، وخطوة صغيرة تبدأ بيها بكرة.'),
         el('div', { class: 'hero__actions' },
           UI.btn('ابدأ رحلتك', { href: '#/onboarding', variant: 'primary' }),
-          UI.btn('اكتشف إزاي الموقع بيشتغل', { variant: 'quiet', onClick: function () {
+          UI.btn('إزاي بيشتغل', { variant: 'quiet', onClick: function () {
             var t = document.getElementById('how');
             if (t) t.scrollIntoView({ behavior: prefersReduced() ? 'auto' : 'smooth', block: 'start' });
           } })
@@ -36,8 +36,8 @@
       'محتاج تفهم نفسك قبل ما تحدد اتجاهك.'
     ];
     view.appendChild(el('section', { class: 'section section--why' },
-      UI.sectionHead('ليه نواة', 'المشكلة مش إنك مش عارف، المشكلة إن مفيش مكان يلمّ اللي إنت عارفه.',
-        'الخمس حاجات دي هي اللي بنبدأ منها، وكل واحدة ليها جزء في الرحلة.'),
+      UI.sectionHead('ليه نواة', 'إجاباتك متفرقة، ونواة بترتبها وتطلع منها خطة.',
+        'خمس حاجات بنبدأ منها، وكل واحدة ليها جزء في المحطات.'),
       el('ul', { class: 'why-list' }, problems.map(function (p, i) {
         return el('li', { class: 'why-item' },
           el('span', { class: 'why-item__num', text: K.arNum(i + 1) }),
@@ -67,13 +67,13 @@
           el('p', { class: 'eyebrow' }, 'النواة'),
           el('h2', { class: 'section-title' }, 'سبع حلقات، بتبدأ فاضية.'),
           el('p', { class: 'section-lead' },
-            'كل محطة بتضيف حلقة على نواتك. الحلقات دي مش زينة: دي إجاباتك إنت، بتكبر حلقة كل ما تجاوب سؤال، ولما تخلص الحلقة بتقفل بلون تاني.'),
+            'كل محطة بتضيف حلقة. الحلقات دي إجاباتك إنت، وبتقفل لما تخلص المحطة.'),
           el('p', { class: 'core-block__note' },
             stats.done
-              ? 'حلقاتك دلوقتي: ' + K.arNum(stats.done) + ' من ' + K.arNum(stats.total) + ' سؤال. الخريطة دي بتتحدّث مع كل إجابة.'
+              ? 'حلقاتك دلوقتي: ' + K.arNum(stats.done) + ' من ' + K.arNum(stats.total) + ' سؤال. الخريطة دي بتتحدث مع كل إجابة.'
               : 'لسه الحلقات فاضية. أول إجابة هي أول خط في الخريطة.'),
           el('div', { class: 'core-block__actions' },
-            UI.btn(stats.done ? 'كمّل نواتك' : 'ابدأ أول حلقة', { href: stats.done ? '#/journey' : '#/onboarding', variant: 'primary' }))
+            UI.btn(stats.done ? 'كمل نواتك' : 'ابدأ أول حلقة', { href: stats.done ? '#/journey' : '#/onboarding', variant: 'primary' }))
         )
       )
     ));
@@ -90,14 +90,14 @@
       );
     });
     view.appendChild(el('section', { class: 'section section--journey' },
-      UI.sectionHead('رحلة الاكتشاف', 'سبع محطات، كل واحدة بتضيف حاجة للصورة.', C.brand.journeyName),
+      UI.sectionHead('رحلة الاكتشاف', 'سبع محطات بتوصلك لخطة.', 'من المحطة الأولى لحد خطة الـ٣٠ يوم.'),
       el('ol', { class: 'stages' }, stages),
       el('div', { class: 'section__cta' }, UI.btn('شوف المحطات السبع', { href: '#/discover', variant: 'quiet' }))
     ));
 
     /* how it works */
     view.appendChild(el('section', { class: 'section section--how', id: 'how' },
-      UI.sectionHead('إزاي بيشتغل', 'أربع خطوات، ومن غير أي كلام كبير.', null),
+      UI.sectionHead('إزاي بيشتغل', 'أربع خطوات، من غير كلام كبير.', null),
       el('ol', { class: 'steps' }, C.howItWorks.map(function (s) {
         return el('li', { class: 'step' },
           el('span', { class: 'step__n', text: s.n }),
@@ -106,14 +106,14 @@
             el('p', { class: 'step__body' }, s.body)));
       })),
       el('div', { class: 'honesty' },
-        el('p', { class: 'honesty__title' }, 'وعلشان نكون واضحين من الأول'),
+        el('p', { class: 'honesty__title' }, 'وضوح من الأول'),
         el('ul', { class: 'honesty__list' }, C.honestyNotes.map(function (n) { return el('li', {}, n); })))
     ));
 
     /* final cta */
     view.appendChild(el('section', { class: 'section section--final' },
       el('div', { class: 'final' },
-        el('h2', { class: 'final__title' }, 'كل رحلة ليها بداية. خلّي بدايتك تكون مع نفسك.'),
+        el('h2', { class: 'final__title' }, 'كل رحلة ليها بداية. خلي بدايتك تكون مع نفسك.'),
         el('p', { class: 'final__statement' }, C.brand.statement),
         UI.btn('ابدأ اكتشاف نفسك', { href: '#/onboarding', variant: 'primary', size: 'lg' })
       )
@@ -235,7 +235,7 @@
             UI.bar(s.pct, 'تقدم ' + m.ar),
             el('span', { class: 'module-card__count', text: K.arNum(s.done) + ' من ' + K.arNum(s.total) })),
           el('div', { class: 'module-card__actions' },
-            UI.btn(s.complete ? 'راجع المحطة' : (s.done ? 'كمّل المحطة' : 'ابدأ المحطة'), {
+            UI.btn(s.complete ? 'راجع المحطة' : (s.done ? 'كمل المحطة' : 'ابدأ المحطة'), {
               href: '#/module/' + m.id,
               variant: s.complete ? 'quiet' : 'primary'
             }))

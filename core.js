@@ -498,7 +498,7 @@
     },
 
     /* an honest badge for anything that is not built yet */
-    soon: function (label) { return el('span', { class: 'soon', text: label || 'قريبًا' }); }
+    soon: function (label) { return el('span', { class: 'soon', text: label || 'قريبا' }); }
   };
 
   global.NAWA_CORE = {
