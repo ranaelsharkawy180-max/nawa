@@ -2,9 +2,16 @@ name = "nawa-assistant"
 main = "worker.js"
 compatibility_date = "2026-12-18"
 
-# Workers AI, on the account's free daily allowance (10,000 Neurons/day).
+# Workers AI: the fallback when Gemini errors out, on the account's free
+# daily allowance (10,000 Neurons/day).
 [ai]
 binding = "AI"
+
+# Per-IP reply counter (20 replies / 10 minutes). Same namespace the live
+# Worker already uses; dropping this binding would silently disable the limit.
+[[kv_namespaces]]
+binding = "RATE"
+id = "b76cbf4c446648919acd855ed89635e9"
 
 [observability]
 enabled = true
