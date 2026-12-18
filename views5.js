@@ -271,30 +271,138 @@
     return box;
   }
 
-  /* ============================ reflection partner ============================ */
+  /* ============================ reflection partner ============================
+     The assistant runs on a Cloudflare Worker with Workers AI. When the Worker
+     is down or the free daily allowance is spent, the page answers from fixed
+     rules over the same answers the plan uses, and says which one answered.  */
 
   function reflection() {
     var state = K.Store.get();
+    var A = global.NAWA_ASSISTANT;
     var view = el('div', { class: 'view view--reflection' });
+
+    if (!Array.isArray(state.chat)) state.chat = [];
+    var chat = state.chat;
+    var busy = false;
 
     view.appendChild(el('header', { class: 'page-head' },
       el('div', { class: 'page-head__row' },
         el('div', {},
           el('p', { class: 'eyebrow' }, 'المساعد'),
           el('h1', { class: 'page-title' }, C.brand.partnerName)),
-        UI.soon()),
-      el('p', { class: 'page-lead' }, 'مساعد يساعدك تفكر أعمق في اللي كتبته. لسه مش مبني، ومش شغال دلوقتي.')
+        el('span', { class: 'pill asst-badge' }, 'شغال')),
+      el('p', { class: 'page-lead' }, 'مساعد بيقرا إجاباتك ويسألك أسئلة أعمق. شغال على Cloudflare، والاستخدام محدود يوميا.')
     ));
 
     view.appendChild(el('div', { class: 'panel' },
       el('div', { class: 'panel__body' },
-        el('h2', { class: 'panel__title' }, 'إيه اللي هيعمله لما يتبني'),
+        el('h2', { class: 'panel__title' }, 'إزاي بيشتغل'),
         el('ul', { class: 'plain-list' },
-          el('li', {}, 'يسألك أسئلة أعمق عن إجاباتك، مش أسئلة عامة.'),
-          el('li', {}, 'يرجع لك كلامك في سياق، ويساعدك تعكس عليه.'),
-          el('li', {}, 'يلاحظ المواضيع اللي بتتكرر في إجاباتك.'),
-          el('li', {}, 'يقترح تجارب صغيرة عملية، مش كلام تحفيزي.')),
-        el('p', { class: 'hint' }, 'ولما يتبني، أي حاجة يقولها هتكون ملاحظة للتفكير، مش حقيقة نفسية عنك.'))));
+          el('li', {}, 'المساعد شغال على Cloudflare (Workers AI)، والحد المجاني اليومي محدود.'),
+          el('li', {}, 'لو وقف أو خلص الحد، بيرجع لرد بقواعد ثابتة من إجاباتك، مش من الموديل، وبيقولك إن ده اللي حصل.'),
+          el('li', {}, 'إجاباتك بتتبعت مع سؤالك علشان يرد عليك، مش بتتحفظ على أي سيرفر.'),
+          el('li', {}, 'أي حاجة يقولها ملاحظة للتفكير، مش حقيقة نفسية عنك.')))));
+
+    var log = el('div', { class: 'asst__log', role: 'log', 'aria-live': 'polite', 'aria-label': 'المحادثة' });
+    var status = el('span', { class: 'asst__status' });
+    var input = el('textarea', { class: 'input input--area', rows: '3', placeholder: 'اكتب سؤالك...', 'aria-label': 'سؤالك للمساعد' });
+    var sendBtn = UI.btn('ابعت', { variant: 'primary', size: 'sm', onClick: function () { send(); } });
+    var chips = el('div', { class: 'asst__chips' }, A.suggestions.map(function (t) {
+      return el('button', { class: 'asst__chip', type: 'button', onclick: function () { send(t); } }, t);
+    }));
+
+    function trim() {
+      if (chat.length > A.maxTurns) chat.splice(0, chat.length - A.maxTurns);
+    }
+
+    function bubble(m) {
+      var mine = m.role === 'user';
+      var tag = null;
+      if (!mine) {
+        tag = m.source === 'rules'
+          ? el('p', { class: 'asst-msg__tag' }, 'رد بقواعد ثابتة من إجاباتك، مش من المساعد' + (m.note ? ' — ' + m.note : ''))
+          : el('p', { class: 'asst-msg__tag asst-msg__tag--ai' }, 'من المساعد');
+      }
+      return el('div', { class: 'asst-msg' + (mine ? ' asst-msg--me' : ' asst-msg--bot') },
+        el('p', { class: 'asst-msg__text' }, m.content), tag);
+    }
+
+    function renderLog() {
+      log.innerHTML = '';
+      if (!chat.length) {
+        log.appendChild(el('div', { class: 'asst__empty' },
+          el('p', { class: 'asst__empty-title' }, 'ابدأ بسؤال'),
+          el('p', { class: 'hint' }, A.hasAnswers()
+            ? 'المساعد شايف إجاباتك من المحطات، فهيسألك على أساسها.'
+            : 'لسه مفيش إجابات محفوظة. المساعد هيشتغل، بس هيسألك من غير ما يرجع لكلامك، والخطة محتاجة المحطة السابعة.')));
+        chips.hidden = false;
+        return;
+      }
+      chips.hidden = true;
+      chat.forEach(function (m) { log.appendChild(bubble(m)); });
+      log.scrollTop = log.scrollHeight;
+    }
+
+    function send(text) {
+      var value = (typeof text === 'string' ? text : input.value).trim();
+      if (!value || busy) return;
+      busy = true;
+      input.value = '';
+      chat.push({ role: 'user', content: value, at: new Date().toISOString() });
+      trim();
+      K.Store.save();
+      renderLog();
+      status.textContent = 'بيفكر...';
+      sendBtn.disabled = true;
+
+      var history = chat.slice(0, -1).slice(-6).map(function (m) {
+        return { role: m.role, content: m.content };
+      });
+
+      A.ask(value, history).then(function (reply) {
+        chat.push({ role: 'assistant', content: reply, source: 'ai', at: new Date().toISOString() });
+      }, function (err) {
+        chat.push({
+          role: 'assistant',
+          content: A.fallbackReply(),
+          source: 'rules',
+          note: A.reason(err),
+          at: new Date().toISOString()
+        });
+      }).then(function () {
+        busy = false;
+        sendBtn.disabled = false;
+        status.textContent = '';
+        trim();
+        K.Store.save();
+        renderLog();
+      });
+    }
+
+    input.addEventListener('keydown', function (e) {
+      if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); send(); }
+    });
+
+    view.appendChild(el('div', { class: 'panel asst' },
+      el('div', { class: 'panel__body' },
+        log,
+        el('form', { class: 'asst__form', onsubmit: function (e) { e.preventDefault(); send(); } },
+          input,
+          el('div', { class: 'asst__actions' }, sendBtn, status),
+          chips,
+          el('div', { class: 'asst__foot' },
+            el('p', { class: 'hint' }, 'Enter يبعت، Shift+Enter سطر جديد.'),
+            chat.length ? el('button', {
+              class: 'asst__clear', type: 'button',
+              onclick: function () {
+                var s = K.Store.get();
+                s.chat = [];
+                K.Store.save();
+                UI.refresh();
+              }
+            }, 'امسح المحادثة') : null)))));
+
+    renderLog();
 
     /* working piece: saved questions notebook */
     view.appendChild(el('section', { class: 'section section--tight' },

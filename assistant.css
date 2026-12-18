@@ -1,0 +1,134 @@
+/* NAWA | نواة — the Reflection Partner page
+   Only what the chat needs; the rest of the page uses the shared view styles. */
+
+.asst-badge {
+  background: rgba(170, 181, 160, 0.18);
+  border-color: rgba(89, 104, 79, 0.35);
+  color: var(--sage-ink);
+}
+
+.asst .panel__body { gap: 1rem; }
+
+.asst__log {
+  display: flex;
+  flex-direction: column;
+  gap: 0.7rem;
+  max-height: 26rem;
+  overflow-y: auto;
+  padding: 0.25rem 0.15rem 0.5rem;
+  scroll-behavior: smooth;
+}
+
+.asst__empty {
+  padding: 1.1rem 0.2rem;
+  display: grid;
+  gap: 0.4rem;
+}
+
+.asst__empty-title {
+  font-family: var(--font-head);
+  font-size: 1.02rem;
+  color: var(--ink);
+}
+
+.asst-msg {
+  max-width: 46rem;
+  padding: 0.7rem 0.9rem;
+  border-radius: var(--radius);
+  border: 1px solid var(--line-soft);
+  background: var(--white);
+  box-shadow: var(--shadow);
+}
+
+.asst-msg--me {
+  align-self: flex-start;
+  background: rgba(234, 226, 216, 0.55);
+  border-color: var(--line);
+}
+
+.asst-msg--bot { align-self: flex-end; }
+
+.asst-msg__text {
+  font-size: 0.97rem;
+  line-height: 1.85;
+  color: var(--ink);
+  white-space: pre-wrap;
+  margin: 0;
+}
+
+.asst-msg__tag {
+  margin: 0.5rem 0 0;
+  font-size: var(--text-2xs);
+  color: var(--ink-faint);
+  line-height: 1.6;
+}
+
+.asst-msg__tag--ai { color: var(--sage-ink); }
+
+.asst__form {
+  display: grid;
+  gap: 0.6rem;
+  border-top: 1px solid var(--line-soft);
+  padding-top: 0.9rem;
+}
+
+.asst__actions {
+  display: flex;
+  align-items: center;
+  gap: 0.8rem;
+  flex-wrap: wrap;
+}
+
+.asst__status {
+  font-size: var(--text-xs);
+  color: var(--ink-faint);
+}
+
+.asst__chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+  margin-top: 0.2rem;
+}
+
+.asst__chip {
+  font-family: var(--font-body);
+  font-size: var(--text-xs);
+  color: var(--ink-soft);
+  background: var(--white);
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  padding: 0.35rem 0.8rem;
+  cursor: pointer;
+  transition: border-color 0.2s var(--ease), color 0.2s var(--ease);
+}
+
+.asst__chip:hover,
+.asst__chip:focus-visible {
+  border-color: var(--rose);
+  color: var(--ink);
+}
+
+.asst__foot {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.8rem;
+  flex-wrap: wrap;
+}
+
+.asst__clear {
+  background: none;
+  border: 0;
+  border-bottom: 1px solid var(--rose);
+  color: var(--ink-faint);
+  font-family: var(--font-body);
+  font-size: var(--text-xs);
+  cursor: pointer;
+  padding: 0 0 1px;
+}
+
+@media (max-width: 640px) {
+  .asst-msg { max-width: 100%; }
+  .asst__log { max-height: 21rem; }
+}
