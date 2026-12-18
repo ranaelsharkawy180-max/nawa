@@ -4,49 +4,20 @@
   var K = global.NAWA_CORE, C = global.NAWA, D = global.NAWA_DERIVE;
   var el = K.el, UI = K.UI;
 
-  var WEEK_SHELL = [
-    { focus: 'أول خطوة حقيقية', tasks: ['حددت الهدف في جملة واحدة', 'عملت أصغر خطوة كتبتها', 'كتبت إيه اللي حصل بالظبط'] },
-    { focus: 'التكرار', tasks: ['عملت الخطوة ٣ مرات على الأقل', 'جربت حاجة صغيرة جديدة', 'راجعت اللي اشتغل واللي لأ'] },
-    { focus: 'العقبة', tasks: ['سميت العقبة اللي ظهرت فعلا', 'جربت حل واحد ليها', 'طلبت مساعدة أو سألت حد'] },
-    { focus: 'المراجعة', tasks: ['راجعت اللي اتعمل في الشهر', 'قررت تكمل أو تغير الاتجاه', 'حددت الخطوة الجاية'] }
-  ];
-
-  function ensurePlan(force) {
-    var s = K.Store.get();
-    if (s.plan && !force) return s.plan;
-    var skillsIds = (K.answerOf('path', 'g2') || {}).selected || [];
-    var obsIds = (K.answerOf('path', 'g3') || {}).selected || [];
-    s.plan = {
-      createdAt: new Date().toISOString(),
-      goal: K.textOf('path', 'g1') || '',
-      skills: skillsIds.map(function (id) { return K.labelFrom(C.skills, id); }),
-      obstacles: obsIds.map(function (id) { return K.labelFrom(C.obstacles, id); }),
-      experiment: K.textOf('path', 'g4') || '',
-      weeks: WEEK_SHELL.map(function (w, i) {
-        return {
-          focus: w.focus,
-          activities: '',
-          experiment: '',
-          reflection: '',
-          tasks: w.tasks.map(function (t, j) { return { id: 'w' + i + 't' + j, label: t, done: false }; })
-        };
-      })
-    };
-    K.Store.save();
-    return s.plan;
-  }
-
   function planProgress(plan) {
     var total = 0, done = 0;
-    plan.weeks.forEach(function (w) { (w.tasks || []).forEach(function (t) { total++; if (t.done) done++; }); });
+    (plan.weeks || []).forEach(function (w) { (w.tasks || []).forEach(function (t) { total++; if (t.done) done++; }); });
     return { total: total, done: done, pct: total ? Math.round(done / total * 100) : 0 };
   }
 
-  /* ============================ action plan ============================ */
+  /* ============================ action plan ============================
+     The plan is built by rules from the answers in station 7 (plus values,
+     interests and patterns), in plan-gen.js. Nothing is random and nothing
+     comes from a server: the same answers always give the same plan.    */
 
   function plan() {
     var state = K.Store.get();
-    var hasGoalAnswer = !!K.textOf('path', 'g1');
+    var G = global.NAWA_PLAN;
     var view = el('div', { class: 'view view--plan' });
 
     view.appendChild(el('header', { class: 'page-head' },
@@ -55,28 +26,98 @@
       el('p', { class: 'page-lead' }, 'دي الخطة اللي طلعت من إجاباتك في المحطة السابعة. هدف واحد، أربع أسابيع، وخطوات صغيرة. كل حاجة قابلة للتعديل وبتتحفظ على جهازك.')
     ));
 
-    if (!state.plan && !hasGoalAnswer) {
+    var obstaclesPicked = (K.answerOf('path', 'g3') || {}).selected || [];
+    var hasAnything = !!K.textOf('path', 'g1') || !!K.textOf('path', 'g4') || obstaclesPicked.length > 0;
+
+    if (!state.plan && !hasAnything) {
       view.appendChild(el('div', { class: 'panel' },
         el('div', { class: 'panel__body' },
           el('h2', { class: 'panel__title' }, 'الخطة بتبدأ من هدف'),
-          el('p', {}, 'المحطة السابعة («ارسم طريقك») هي اللي بتولد الخطة من إجاباتك: الهدف، المهارات، العقبات، وأصغر خطوة.'),
+          el('p', {}, 'الخطة بتتبني من إجاباتك في المحطة السابعة («ارسم طريقك»): الهدف، المهارات، العقبات، وأصغر خطوة.'),
           el('div', { class: 'panel__actions' },
             UI.btn('روح للمحطة السابعة', { href: '#/module/path', variant: 'primary' }),
             UI.btn('اكتب هدفك هنا على طول', {
               variant: 'quiet',
-              onClick: function () { ensurePlan(true); UI.refresh(); }
+              onClick: function () {
+                var s = K.Store.get();
+                s.plan = G.build(s.plan);
+                K.Store.save();
+                UI.refresh();
+              }
             })))));
-      view.appendChild(el('p', { class: 'hint' }, 'لو اخترت تكتب الهدف هنا، الخطة هتتولد فاضية وتقدر تعدلها كلها.'));
+      view.appendChild(el('p', { class: 'hint' }, 'لو كتبت الهدف هنا، الخطة هتتولد فاضية من باقي الحاجات، وهتقولك إيه الناقص.'));
       return view;
     }
 
-    var p = ensurePlan(false);
+    if (!state.plan || state.plan.version !== 2) {
+      state.plan = G.build(state.plan);
+      K.Store.save();
+    }
+
+    var p = state.plan;
     var prog = planProgress(p);
+    var stale = p.fingerprint !== G.fingerprint();
+
+    function regenerate(msg) {
+      var s = K.Store.get();
+      s.plan = G.build(s.plan);
+      K.Store.save();
+      UI.toast(msg || 'اتولدت الخطة من إجاباتك');
+      UI.refresh();
+    }
+
+    /* the plan is stale: answers changed after it was built */
+    if (stale) {
+      view.appendChild(el('div', { class: 'panel panel--soon' },
+        el('div', { class: 'panel__body' },
+          el('h2', { class: 'panel__title' }, 'إجاباتك اتغيرت بعد آخر توليد'),
+          el('p', {}, 'الخطة اللي تحت متولدة من إجابات قديمة. لو حدثتها، الخطة هتتبني من إجاباتك الحالية، وعلامات الإنجاز اللي عليها نفس الجملة هتفضل متعلمة.'),
+          el('div', { class: 'panel__actions' },
+            UI.btn('حدث الخطة من إجاباتي', { variant: 'primary', onClick: function () { regenerate('اتحدثت الخطة من إجاباتك'); } }),
+            UI.btn('سيبها زي ما هي', { variant: 'quiet', onClick: function () {
+              var s = K.Store.get();
+              s.plan.fingerprint = G.fingerprint();
+              K.Store.save();
+              UI.refresh();
+            } })))));
+    }
+
+    /* what the plan could not use, said plainly instead of guessed */
+    if (p.missing && p.missing.length) {
+      view.appendChild(el('div', { class: 'honesty' },
+        el('p', { class: 'honesty__title' }, 'الخطة ناقصة'),
+        el('p', { class: 'hint' }, 'الأجزاء دي محتاجة إجابة، ومش هخمنها لك.'),
+        el('ul', { class: 'honesty__list' }, p.missing.map(function (m) {
+          return el('li', {},
+            'محتاج: ' + m.what + ' — ' + m.where + ' ',
+            el('a', { class: 'link-quiet', href: m.href }, 'روح للسؤال'));
+        }))));
+    }
+
+    /* where the plan came from */
+    if (p.basis && p.basis.length) {
+      view.appendChild(el('div', { class: 'panel panel--plan' },
+        el('div', { class: 'panel__body' },
+          el('h2', { class: 'panel__title' }, 'الخطة دي جاية من إيه'),
+          el('p', {}, 'مفيش هنا ذكاء اصطناعي ولا سيرفر. الخطة بتتبني بقواعد ثابتة من إجاباتك، وكل أسبوع مكتوب جنبه إجابتك اللي جاله منها.'),
+          el('ul', { class: 'plain-list' }, p.basis.map(function (b) { return el('li', {}, b); })))));
+    }
 
     /* goal */
     var goalInput = el('input', { class: 'input', type: 'text', value: p.goal, placeholder: 'هدف واحد، مكتوب في جملة', 'aria-label': 'هدف الخطة' });
     goalInput.addEventListener('input', K.debounce(function () {
-      var s = K.Store.get(); s.plan.goal = goalInput.value; K.Store.save();
+      var s = K.Store.get();
+      s.plan.goal = goalInput.value;
+      s.plan.goalEdited = true;
+      K.Store.save();
+    }, 250));
+
+    var stepInput = el('input', { class: 'input', type: 'text', value: p.step, placeholder: 'حاجة تتعمل في أقل من ٢٠ دقيقة', 'aria-label': 'أصغر خطوة' });
+    stepInput.addEventListener('input', K.debounce(function () {
+      var s = K.Store.get();
+      s.plan.step = stepInput.value;
+      s.plan.stepEdited = true;
+      K.Store.save();
     }, 250));
 
     view.appendChild(el('section', { class: 'panel panel--goal' },
@@ -89,13 +130,7 @@
           goalInput),
         el('div', { class: 'field' },
           el('label', { class: 'field-label' }, 'أصغر خطوة بكرة'),
-          (function () {
-            var i = el('input', { class: 'input', type: 'text', value: p.experiment, placeholder: 'حاجة تتعمل في أقل من ٢٠ دقيقة', 'aria-label': 'أصغر خطوة' });
-            i.addEventListener('input', K.debounce(function () {
-              var s = K.Store.get(); s.plan.experiment = i.value; K.Store.save();
-            }, 250));
-            return i;
-          })()),
+          stepInput),
         el('div', { class: 'plan-progress' }, UI.bar(prog.pct, 'تقدم الخطة'),
           el('span', { class: 'field-count' }, K.arNum(prog.done) + ' من ' + K.arNum(prog.total) + ' خطوات')))
     ));
@@ -108,20 +143,29 @@
 
     /* weeks */
     var weeks = el('div', { class: 'weeks' });
-    p.weeks.forEach(function (w, wi) {
+    (p.weeks || []).forEach(function (w, wi) {
       var wEl = el('section', { class: 'week' },
         el('div', { class: 'week__head' },
           el('span', { class: 'week__n' }, 'الأسبوع ' + K.arNum(wi + 1)),
           (function () {
-            var i = el('input', { class: 'input input--inline', type: 'text', value: w.focus, 'aria-label': 'تركيز الأسبوع ' + (wi + 1) });
+            var i = el('input', { class: 'input input--inline', type: 'text', value: w.focus || '', placeholder: 'تركيز الأسبوع', 'aria-label': 'تركيز الأسبوع ' + (wi + 1) });
             i.addEventListener('input', K.debounce(function () {
-              var s = K.Store.get(); s.plan.weeks[wi].focus = i.value; K.Store.save();
+              var s = K.Store.get();
+              s.plan.weeks[wi].focus = i.value;
+              K.Store.save();
             }, 250));
             return i;
           })()));
 
+      if (w.why) wEl.appendChild(el('p', { class: 'hint' }, w.why));
+      if (w.gap) {
+        wEl.appendChild(el('p', { class: 'hint' }, w.gap));
+        wEl.appendChild(el('div', { class: 'panel__actions' },
+          UI.btn('روح للمحطة السابعة', { href: '#/module/path', variant: 'quiet', size: 'sm' })));
+      }
+
       var tasks = el('ul', { class: 'tasks' });
-      w.tasks.forEach(function (t, ti) {
+      (w.tasks || []).forEach(function (t, ti) {
         var cb = el('input', { type: 'checkbox', class: 'task__box', id: 'task-' + wi + '-' + ti });
         cb.checked = !!t.done;
         cb.addEventListener('change', function () {
@@ -155,13 +199,17 @@
       var act = el('textarea', { class: 'input input--area', rows: '3', placeholder: 'أنشطة الأسبوع: إيه اللي هتعمله بالظبط؟', 'aria-label': 'أنشطة الأسبوع ' + (wi + 1) });
       act.value = w.activities || '';
       act.addEventListener('input', K.debounce(function () {
-        var s = K.Store.get(); s.plan.weeks[wi].activities = act.value; K.Store.save();
+        var s = K.Store.get();
+        s.plan.weeks[wi].activities = act.value;
+        K.Store.save();
       }, 250));
 
       var refl = el('textarea', { class: 'input input--area', rows: '3', placeholder: 'مراجعة آخر الأسبوع: إيه اللي حصل؟ إيه اللي اتعلمته؟', 'aria-label': 'مراجعة الأسبوع ' + (wi + 1) });
       refl.value = w.reflection || '';
       refl.addEventListener('input', K.debounce(function () {
-        var s = K.Store.get(); s.plan.weeks[wi].reflection = refl.value; K.Store.save();
+        var s = K.Store.get();
+        s.plan.weeks[wi].reflection = refl.value;
+        K.Store.save();
       }, 250));
 
       wEl.appendChild(el('div', { class: 'week__fields' },
@@ -171,18 +219,16 @@
       weeks.appendChild(wEl);
     });
     view.appendChild(el('section', { class: 'section section--tight' },
-      UI.sectionHead(null, 'الأربع أسابيع', 'الخطوات الافتراضية اقتراحات تقدر تعدلها أو تحذفها.'), weeks));
+      UI.sectionHead(null, 'الأربع أسابيع', 'كل أسبوع متولد من إجابة معينة. تقدر تعدل أي حاجة فيه.'), weeks));
 
     view.appendChild(el('div', { class: 'plan-foot no-print' },
       UI.btn('تصدير الخطة PDF', { variant: 'primary', onClick: function () { window.print(); } }),
       UI.btn('افتح خريطتي الداخلية', { href: '#/report', variant: 'quiet' }),
-      UI.btn('امسح الخطة وأعيد توليدها', {
+      UI.btn('أعد توليد الخطة من إجاباتي', {
         variant: 'ghost', size: 'sm',
         onClick: function () {
-          if (window.confirm('هتتمسح الخطة الحالية وتتولد من إجاباتك من الأول. متأكد؟')) {
-            ensurePlan(true);
-            UI.toast('اتولدت الخطة من جديد');
-            UI.refresh();
+          if (window.confirm('هتتبني الخطة من إجاباتك الحالية من الأول. اللي كتبته بنفسك في الهدف والخطوة هيفضل، وعلامات الإنجاز اللي عليها نفس الجملة هتفضل متعلمة. نكمل؟')) {
+            regenerate('اتولدت الخطة من إجاباتك');
           }
         }
       })));
