@@ -320,7 +320,7 @@
       var tag = null;
       if (!mine) {
         tag = m.source === 'rules'
-          ? el('p', { class: 'asst-msg__tag' }, 'رد بقواعد ثابتة من إجاباتك، مش من المساعد' + (m.note ? ' — ' + m.note : ''))
+          ? el('p', { class: 'asst-msg__tag' }, 'رد بقواعد ثابتة من إجاباتك، من غير الموديل' + (m.note ? ' — ' + m.note : ''))
           : el('p', { class: 'asst-msg__tag asst-msg__tag--ai' }, 'من المساعد');
       }
       return el('div', { class: 'asst-msg' + (mine ? ' asst-msg--me' : ' asst-msg--bot') },
