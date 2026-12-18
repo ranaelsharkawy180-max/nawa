@@ -272,8 +272,8 @@
   }
 
   /* ============================ reflection partner ============================
-     The assistant runs on a Cloudflare Worker with Workers AI. When the Worker
-     is down or the free daily allowance is spent, the page answers from fixed
+     The assistant runs on a Cloudflare Worker with Gemini. If Gemini fails,
+     the Worker tries Workers AI. If both fail, the page answers from fixed
      rules over the same answers the plan uses, and says which one answered.  */
 
   function reflection() {
@@ -298,7 +298,7 @@
       el('div', { class: 'panel__body' },
         el('h2', { class: 'panel__title' }, 'إزاي بيشتغل'),
         el('ul', { class: 'plain-list' },
-          el('li', {}, 'المساعد شغال على Cloudflare (Workers AI)، والحد المجاني اليومي محدود.'),
+          el('li', {}, 'المساعد شغال على Cloudflare بموديل Gemini، والحد المجاني اليومي محدود.'),
           el('li', {}, 'لو وقف أو خلص الحد، بيرجع لرد بقواعد ثابتة من إجاباتك، مش من الموديل، وبيقولك إن ده اللي حصل.'),
           el('li', {}, 'إجاباتك بتتبعت مع سؤالك علشان يرد عليك، مش بتتحفظ على أي سيرفر.'),
           el('li', {}, 'أي حاجة يقولها ملاحظة للتفكير، مش حقيقة نفسية عنك.')))));
