@@ -45,8 +45,8 @@ views4.js             خريطتك الداخلية | MY INNER MAP
 views5.js             خطة الـ٣٠ يوم + صفحة المساعد
 assistant.js          عميل المساعد: بيبعت السؤال والملف الشخصي للـ Worker، وبيرجع لقواعد ثابتة لو فشل
 assistant.css         أنماط صفحة المساعد
-worker/index.js       الـ Cloudflare Worker (Workers AI) — منشور على Cloudflare، مش على Pages
-worker/wrangler.toml  إعداد النشر
+worker.js             كود الـ Cloudflare Worker (Workers AI) — منشور على Cloudflare، مش على Pages
+wrangler.toml         إعداد النشر (main = worker.js)
 plan-gen.js           توليد خطة الـ٣٠ يوم بقواعد من إجابات المحطات (deterministic)
 app.js                القشرة، الـ nav، الراوتر (hash routing)، الإقلاع
 *.woff2               IBM Plex Sans Arabic + Alexandria (مستضافة محليا)
@@ -73,8 +73,7 @@ python3 -m http.server 8000
 - **الخصوصية**: الـ Worker بياخد سؤال الزائر وإجاباته علشان يرد، ومش بيحتفظ بحاجة. المحادثة نفسها بتتحفظ في المتصفح بس.
 - **النشر**: 
   ```
-  cd worker
-  CLOUDFLARE_API_TOKEN=... npx wrangler deploy
+  CLOUDFLARE_API_TOKEN=... npx wrangler deploy   # من جذر المستودع
   ```
 
 ## ملاحظات تصميم
