@@ -1,20 +1,24 @@
 /* NAWA | نواة — assistant Worker
-   Cloudflare Worker + Workers AI binding. One POST endpoint that takes the
-   visitor's answers from the seven stations plus the current question and
-   returns a short Egyptian-Arabic reply.
+   Cloudflare Worker. One POST endpoint that takes the visitor's answers from
+   the seven stations plus the current question and returns a short
+   Egyptian-Arabic reply.
 
-   Nothing secret lives in here: the Workers AI binding is what talks to the
-   model, so there is no API key in the page and no account id in the browser.
+   The reply comes from Google Gemini (free tier: roughly 500 replies a day).
+   If Gemini errors out, is rate limited, or returns nothing usable, the
+   Worker falls back to Workers AI on the account's free daily allowance, and
+   only if that fails too does the site fall back to its rule-based reply.
+   The site never breaks: every failure is an Arabic message and a status the
+   page already knows how to read.
 
-   Free plan: 10,000 Neurons a day, shared by everyone who uses the site.
-   The model below costs 26,668 neurons per M input tokens and 204,805 per M
-   output tokens, and the caps keep one reply to roughly 80-100 neurons, so a
-   full day is about 100-120 replies. When the allowance runs out the Worker
-   answers 429 and the site falls back to its rule-based plan, so the page
-   never just breaks. */
+   Nothing secret lives in here: the Gemini key is a Worker secret
+   (GEMINI_API_KEY) and the Workers AI binding is what talks to that model, so
+   there is no key in the page and no account id in the browser. */
 
 const ALLOWED_ORIGIN = 'https://ranaelsharkawy180-max.github.io';
-const MODEL = '@cf/meta/llama-3.3-70b-instruct-fp8-fast';
+const GEMINI_MODEL = 'gemini-3.5-flash-lite';
+const GEMINI_URL = 'https://generativelanguage.googleapis.com/v1beta/models/';
+const GEMINI_TIMEOUT_MS = 12000;          // leaves room for the Workers AI fallback inside the page's 30s
+const AI_MODEL = '@cf/meta/llama-3.3-70b-instruct-fp8-fast';
 const MAX_OUTPUT_TOKENS = 240;
 const WINDOW_MS = 10 * 60 * 1000;   // per-IP window
 const MAX_PER_WINDOW = 20;          // replies per IP per window
@@ -22,7 +26,7 @@ const MAX_PER_WINDOW = 20;          // replies per IP per window
 /* Per-IP limiter. The counter lives in KV, not in memory, because Cloudflare
    runs several isolates and a Map would be forgotten between them. KV reads
    can be a little stale, so this is a guard against one visitor looping the
-   assistant, not a hard quota: the daily Workers AI allowance is the real
+   assistant, not a hard quota: the model's daily allowance is the real
    ceiling. A limiter error never blocks a reply. */
 async function rateLimited(env, ip) {
   const key = 'ip:' + ip;
@@ -125,6 +129,78 @@ function profileBlock(profile) {
   return lines.length ? lines.join('\n') : 'مفيش إجابات محفوظة على جهازه.';
 }
 
+/* Gemini: system instruction, then the last few turns, then the question.
+   Consecutive turns with the same role are merged because Gemini expects a
+   conversation that alternates. */
+function geminiContents(history, question) {
+  const contents = [];
+  function push(role, text) {
+    const last = contents[contents.length - 1];
+    if (last && last.role === role) {
+      last.parts[0].text += '\n' + text;
+      return;
+    }
+    contents.push({ role: role, parts: [{ text: text }] });
+  }
+  history.forEach(function (m) {
+    const role = m && m.role === 'assistant' ? 'model' : 'user';
+    const text = clip(m && m.content, 400);
+    if (text) push(role, text);
+  });
+  push('user', question);
+  return contents;
+}
+
+function geminiText(data) {
+  const cand = data && data.candidates && data.candidates[0];
+  const parts = cand && cand.content && cand.content.parts;
+  if (!Array.isArray(parts)) return '';
+  return parts
+    .filter(function (p) { return p && !p.thought && typeof p.text === 'string'; })
+    .map(function (p) { return p.text; })
+    .join('');
+}
+
+async function askGemini(env, systemText, contents) {
+  if (!env.GEMINI_API_KEY) throw new Error('no_gemini_key');
+  const res = await fetch(GEMINI_URL + GEMINI_MODEL + ':generateContent', {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      'x-goog-api-key': env.GEMINI_API_KEY
+    },
+    body: JSON.stringify({
+      systemInstruction: { parts: [{ text: systemText }] },
+      contents: contents,
+      generationConfig: {
+        maxOutputTokens: MAX_OUTPUT_TOKENS,
+        temperature: 0.5
+      }
+    }),
+    signal: AbortSignal.timeout(GEMINI_TIMEOUT_MS)
+  });
+  const raw = await res.text();
+  if (!res.ok) throw new Error('gemini_http_' + res.status + ':' + raw.slice(0, 200));
+  let data;
+  try { data = JSON.parse(raw); } catch (e) { throw new Error('gemini_bad_json'); }
+  const reply = clean(geminiText(data));
+  if (!reply) {
+    const blocked = data && data.promptFeedback && data.promptFeedback.blockReason;
+    throw new Error('gemini_empty' + (blocked ? ':' + blocked : ''));
+  }
+  return reply;
+}
+
+/* Workers AI: the fallback that was the primary before Gemini. */
+async function askWorkersAI(env, messages) {
+  const out = await env.AI.run(AI_MODEL, {
+    messages: messages,
+    max_tokens: MAX_OUTPUT_TOKENS,
+    temperature: 0.5
+  });
+  return clean((out && (out.response || out.result)) || '');
+}
+
 export default {
   async fetch(request, env) {
     const origin = request.headers.get('Origin');
@@ -134,7 +210,7 @@ export default {
     }
 
     if (request.method === 'GET') {
-      return json(200, { ok: true, service: 'nawa-assistant', model: MODEL });
+      return json(200, { ok: true, service: 'nawa-assistant', model: GEMINI_MODEL, fallback: AI_MODEL });
     }
 
     if (request.method !== 'POST') {
@@ -167,8 +243,18 @@ export default {
     }
 
     const history = Array.isArray(body && body.history) ? body.history.slice(-6) : [];
-    const messages = [{ role: 'system', content: SYSTEM + '\n\nإجابات الزائر من الموقع:\n' + profileBlock(body && body.profile) }];
+    const systemText = SYSTEM + '\n\nإجابات الزائر من الموقع:\n' + profileBlock(body && body.profile);
 
+    /* 1. Gemini. */
+    try {
+      const reply = await askGemini(env, systemText, geminiContents(history, question));
+      return json(200, { reply: reply, model: GEMINI_MODEL });
+    } catch (err) {
+      console.warn('gemini failed, falling back to workers ai: ' + String((err && err.message) || err).slice(0, 200));
+    }
+
+    /* 2. Workers AI, with the same prompt as before. */
+    const messages = [{ role: 'system', content: systemText }];
     history.forEach(function (m) {
       const role = m && m.role === 'assistant' ? 'assistant' : 'user';
       const text = clip(m && m.content, 400);
@@ -176,13 +262,9 @@ export default {
     });
     messages.push({ role: 'user', content: question });
 
-    let out;
+    let reply;
     try {
-      out = await env.AI.run(MODEL, {
-        messages: messages,
-        max_tokens: MAX_OUTPUT_TOKENS,
-        temperature: 0.5
-      });
+      reply = await askWorkersAI(env, messages);
     } catch (err) {
       const msg = String((err && err.message) || err || '');
       if (/neuron|quota|allowance|429|rate.?limit|capacity|exceed/i.test(msg)) {
@@ -197,11 +279,10 @@ export default {
       });
     }
 
-    const reply = clean((out && (out.response || out.result)) || '');
     if (!reply) {
       return json(502, { error: 'empty_reply', message: 'المساعد مردش. جرب تاني.' });
     }
 
-    return json(200, { reply: reply, model: MODEL });
+    return json(200, { reply: reply, model: AI_MODEL });
   }
 };
