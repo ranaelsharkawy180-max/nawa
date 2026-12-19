@@ -298,7 +298,7 @@
       el('div', { class: 'panel__body' },
         el('h2', { class: 'panel__title' }, 'إزاي بيشتغل'),
         el('ul', { class: 'plain-list' },
-          el('li', {}, 'المساعد شغال على Cloudflare بموديل Gemini، والحد المجاني اليومي محدود.'),
+          el('li', {}, 'المساعد شغال على Cloudflare بموديل Gemini، وفيه سقف للاستخدام المجاني كل يوم.'),
           el('li', {}, 'لو وقف أو خلص الحد، بيرجع لرد بقواعد ثابتة من إجاباتك، مش من الموديل، وبيقولك إن ده اللي حصل.'),
           el('li', {}, 'إجاباتك بتتبعت مع سؤالك علشان يرد عليك، مش بتتحفظ على أي سيرفر.'),
           el('li', {}, 'أي حاجة يقولها ملاحظة للتفكير، مش حقيقة نفسية عنك.')))));
@@ -406,7 +406,7 @@
 
     /* working piece: saved questions notebook */
     view.appendChild(el('section', { class: 'section section--tight' },
-      UI.sectionHead(null, 'دفتر الأسئلة', 'ده الجزء الشغال فعلا: أي سؤال بيجيلك في بالك وإنت بتقرأ خريطتك، اكتبه هنا وارجع له. بيتحفظ على جهازك.'),
+      UI.sectionHead(null, 'دفتر الأسئلة', 'أي سؤال بيجيلك في بالك وإنت بتقرأ خريطتك، اكتبه هنا وارجع له. بيتحفظ على جهازك.'),
       (function () {
         var input = el('textarea', { class: 'input input--area', rows: '3', placeholder: 'مثال: إيه اللي بيخليني أخاف أبدأ؟', 'aria-label': 'سؤال جديد' });
         var box = el('div', { class: 'field' }, input, el('div', { class: 'add-row' },

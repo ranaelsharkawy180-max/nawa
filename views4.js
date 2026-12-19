@@ -266,8 +266,8 @@
     view.appendChild(el('section', { class: 'section section--tight no-print' },
       el('div', { class: 'panel panel--soon' },
         el('div', { class: 'panel__body' },
-          el('div', { class: 'panel__title-row' }, el('h2', { class: 'panel__title' }, C.brand.partnerName), UI.soon()),
-          el('p', {}, 'مساعد يساعدك تفكر أعمق في اللي كتبته. لسه مش مبني.'),
+          el('div', { class: 'panel__title-row' }, el('h2', { class: 'panel__title' }, C.brand.partnerName), el('span', { class: 'pill' }, 'شغال')),
+          el('p', {}, 'مساعد بيقرا إجاباتك ويسألك أسئلة أعمق. الاستخدام محدود يوميا، ولو وقف بيرجع لرد بقواعد ثابتة من إجاباتك.'),
           UI.btn('شوف صفحته', { href: '#/reflection', variant: 'quiet' })))));
 
     view.appendChild(el('p', { class: 'report-foot' }, C.brand.statement + ' — ' + C.brand.full));

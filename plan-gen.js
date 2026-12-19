@@ -142,11 +142,11 @@
   };
 
   var FAILURE_WHY = {
-    analyse: 'لأنك قلت إنك بتحلل إيه اللي حصل أول ما خطة تفشل.',
-    retry: 'لأنك قلت إنك بتحاول تاني بسرعة أول ما خطة تفشل.',
-    pause: 'لأنك قلت إنك بتسيبها فترة وترجع لها.',
-    talk: 'لأنك قلت إنك بتتكلم مع حد عنها.',
-    close: 'لأنك قلت إنك بتحس إنك فشلت وتقفل الموضوع، فالأسبوع ده بيفصل بين اللي حصل والحكم على نفسك.'
+    analyse: 'ولأنك قلت إنك بتحلل اللي حصل لما خطة تفشل.',
+    retry: 'ولأنك قلت إنك بتحاول تاني بسرعة لما خطة تفشل.',
+    pause: 'ولأنك قلت إنك بتسيبها فترة وترجع لها.',
+    talk: 'ولأنك قلت إنك بتتكلم مع حد عنها.',
+    close: 'ولأنك قلت إنك بتحس إنك فشلت وتقفل الموضوع، فالأسبوع ده بيفصل بين اللي حصل والحكم على نفسك.'
   };
 
   var DECISION_WHY = {
@@ -204,7 +204,7 @@
     var second = a.obstacles.length > 1 ? a.obstacles[1] : a.obstacles[0];
     var rule = second ? WEEK3[second] : null;
     var out = rule
-      ? { focus: rule.focus, tasks: rule.tasks.slice(), why: 'لأنك اخترت عقبة «' + K.labelFrom(C.obstacles, second) + '».' }
+      ? { focus: rule.focus, tasks: rule.tasks.slice(), why: 'لأن «' + K.labelFrom(C.obstacles, second) + '» من العقبات اللي اخترتها.' }
       : null;
 
     if (!out && a.decisionIds.length && DECISION_WHY[a.decisionIds[0]]) {
